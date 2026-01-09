@@ -111,6 +111,13 @@ int LdsLvx::InitLdsLvx(const char *lvx_path) {
       lidars_[handle].data_src = kSourceLvxFile;
     }
 
+#if 0
+    lvx_dev_info.roll = 0;   // Adjust roll for AVIA
+    lvx_dev_info.pitch = 90;  // Adjust pitch for AVIA
+    lvx_dev_info.yaw = 0;    // Adjust yaw for AVIA
+    lvx_dev_info.extrinsic_enable = true; // Enable extrinsic for AVIA
+#endif
+
     ExtrinsicParameter *p_extrinsic = &lidars_[handle].extrinsic_parameter;
     p_extrinsic->euler[0] = lvx_dev_info.roll * PI / 180.0;
     p_extrinsic->euler[1] = lvx_dev_info.pitch * PI / 180.0;

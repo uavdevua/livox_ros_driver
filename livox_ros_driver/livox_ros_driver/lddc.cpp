@@ -358,6 +358,22 @@ void Lddc::FillPointsToCustomMsg(livox_ros_driver::CustomMsg& livox_msg, \
     uint32_t point_interval, uint32_t echo_num) {
   LivoxPointXyzrtl* point_xyzrtl = (LivoxPointXyzrtl*)src_point;
   for (uint32_t i = 0; i < num; i++) {
+
+#if 0
+    uint8_t POS_CONF = 0x3 << 0; //0b00000011
+    uint8_t INT_CONF = 0x3 << 2; //0b00001100
+    uint8_t RETURN_N = 0x3 << 4; //0b00110000
+
+    uint pos_conf = (point_xyzrtl->tag & POS_CONF) >> 0;
+    uint int_conf = (point_xyzrtl->tag & INT_CONF) >> 2;
+    uint return_num = (point_xyzrtl->tag & RETURN_N) >> 4;
+
+    ROS_DEBUG("Point[%d]: x: %.3f y: %.3f z: %.3f refl: %.1f, [tag: 0x%#04X]: pc: %02u, ic: %02u, rn: %02u", \
+        i, \
+        point_xyzrtl->x, point_xyzrtl->y, point_xyzrtl->z, point_xyzrtl->reflectivity, \
+        point_xyzrtl->tag, pos_conf, int_conf, return_num);
+#endif
+
     livox_ros_driver::CustomPoint point;
     if (echo_num > 1) { /** dual return mode */
       point.offset_time = offset_time + (i / echo_num) * point_interval;
@@ -432,11 +448,17 @@ uint32_t Lddc::PublishCustomPointcloud(LidarDataQueue *queue,
     uint32_t single_point_num = storage_packet.point_num * echo_num;
 
     if (kSourceLvxFile != data_source) {
-      PointConvertHandler pf_point_convert =
-          GetConvertHandler(lidar->raw_data_type);
+      //LVX file V1 or live data
+      PointConvertHandler pf_point_convert = GetConvertHandler(lidar->raw_data_type);
       if (pf_point_convert) {
-        pf_point_convert(point_buf, raw_packet, lidar->extrinsic_parameter, \
-            line_num);
+        pf_point_convert(point_buf, raw_packet, lidar->extrinsic_parameter, line_num);
+#if 0
+        ROS_DEBUG("Point: ext: %d roll: %.2f pitch: %.2f yaw: %.2f",  
+          lidar->extrinsic_parameter.enable,
+          lidar->extrinsic_parameter.euler[0],
+          lidar->extrinsic_parameter.euler[1],
+          lidar->extrinsic_parameter.euler[2]);
+#endif
       } else {
         /* Skip the packet */
         ROS_INFO("Lidar[%d] unkown packet type[%d]", handle,
@@ -444,6 +466,7 @@ uint32_t Lddc::PublishCustomPointcloud(LidarDataQueue *queue,
         break;
       }
     } else {
+      //For LVX file V0
       LivoxPointToPxyzrtl(point_buf, raw_packet, lidar->extrinsic_parameter, \
           line_num);
     }
@@ -687,7 +710,7 @@ void Lddc::PrepareExit(void) {
   }
   if (lds_) {
     lds_->PrepareExit();
-    lds_ = nullptr;
+    lds_ = nullptr; 
   }
 }
 

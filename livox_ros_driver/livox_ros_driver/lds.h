@@ -388,6 +388,26 @@ inline void RawPointConvert(LivoxPointXyzr *dst_point1,
   dst_point3->reflectivity = (float)raw_point->reflectivity3;
 }
 
+inline void RawPointConvert(LivoxPointXyzr *dst_point1,
+                            LivoxPointXyzr *dst_point2,
+                            LivoxPointXyzr *dst_point3,
+                            LivoxTripleExtendRawPoint *raw_point) {
+  dst_point1->x = raw_point->x1 / 1000.0f;
+  dst_point1->y = raw_point->y1 / 1000.0f;
+  dst_point1->z = raw_point->z1 / 1000.0f;
+  dst_point1->reflectivity = (float)raw_point->reflectivity1;
+
+  dst_point2->x = raw_point->x2 / 1000.0f;
+  dst_point2->y = raw_point->y2 / 1000.0f;
+  dst_point2->z = raw_point->z2 / 1000.0f;
+  dst_point2->reflectivity = (float)raw_point->reflectivity2;
+
+  dst_point3->x = raw_point->x3 / 1000.0f;
+  dst_point3->y = raw_point->y3 / 1000.0f;
+  dst_point3->z = raw_point->z3 / 1000.0f;
+  dst_point3->reflectivity = (float)raw_point->reflectivity3;
+}
+
 inline bool IsTripleIntNoneZero(int32_t x, int32_t y, int32_t z) {
     return (x | y | z);
 }
